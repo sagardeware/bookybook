@@ -77,8 +77,8 @@ export const PORTFOLIO_DATA: PortfolioData = {
     phoneHref: 'tel:+919691337249',
     githubLabel: 'github.com/sagardeware',
     githubUrl: 'https://github.com/sagardeware',
-    linkedinLabel: 'linkedin.com/in/sagardeware',
-    linkedinUrl: 'https://linkedin.com/in/sagardeware',
+    linkedinLabel: 'linkedin.com/in/sagar-devre-612866205',
+    linkedinUrl: 'https://www.linkedin.com/in/sagar-devre-612866205/',
     availabilityNote: 'Backend services, SaaS workflows & distributed systems',
   },
 

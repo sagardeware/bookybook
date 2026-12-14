@@ -1,5 +1,6 @@
 import React from 'react';
 import { CoverInfo } from '../data/portfolioData';
+import { DeveloperStickers } from './DeveloperStickers';
 
 const CLOTH_TEXTURE = '/src/assets/images/vintage_cloth_cover_1797255481988.jpg';
 
@@ -53,8 +54,11 @@ export const NotebookCoverFront: React.FC<NotebookCoverFrontProps> = ({
       {/* Blind-debossed vintage cloth frame */}
       <div className="pointer-events-none absolute inset-y-4 right-4 left-8 sm:inset-y-7 sm:right-7 sm:left-13 rounded-[5px] border border-[#17211b]/45 shadow-[inset_1px_1px_0_rgba(255,255,255,0.06)]" />
 
+      {/* Die-cut IT / Developer Vinyl Stickers around the cover corners */}
+      <DeveloperStickers />
+
       {/* Cover content: two authentic pasted notebook label stickers */}
-      <div className="relative z-10 flex h-full flex-col justify-between py-7 pr-5 pl-10 sm:py-12 sm:pr-10 sm:pl-16">
+      <div className="relative z-20 flex h-full flex-col justify-between py-7 pr-5 pl-10 sm:py-12 sm:pr-10 sm:pl-16">
         {/* Top subtle debossed volume stamp */}
         <div className="flex items-center justify-between text-[#d7ccb2]/45 font-label text-[9px] sm:text-[11px] tracking-[0.22em] uppercase">
           <span>FIELD NOTEBOOK</span>

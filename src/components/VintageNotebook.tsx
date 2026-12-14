@@ -11,7 +11,7 @@ import {
 } from './NotebookPages';
 import { BlankPaperBack, RuledPageFrame } from './RuledPageFrame';
 
-const DESK_TEXTURE = '/src/assets/images/warm_oak_desk_1797255480985.jpg';
+const DESK_TEXTURE = '/src/assets/images/warm_oak_desk_props_1797258342394.jpg';
 
 // 0 = Cover, 1 = Experience (Full-time & Summary), 2 = Experience (Intern) & Education,
 // 3 = Projects (Thought Network), 4 = Projects (E-Commerce Microservices), 5 = Skills Summary
@@ -480,14 +480,14 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
       className="relative flex h-dvh w-screen items-center justify-center overflow-hidden bg-[#261b13] touch-none select-none"
       aria-label="Vintage cloth-bound notebook portfolio"
     >
-      {/* Overhead Warm Oak Wooden Desk Backdrop */}
+      {/* Overhead Warm Oak Wooden Desk Backdrop with natural corner props */}
       <img
         src={DESK_TEXTURE}
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
         draggable={false}
-        className="pointer-events-none absolute inset-0 h-full w-full scale-[1.09] object-cover object-center"
+        className="pointer-events-none absolute inset-0 h-full w-full scale-[1.01] object-cover object-center"
       />
 
       {/* Soft afternoon window vignette & ambient desk depth */}
