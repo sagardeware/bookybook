@@ -1,0 +1,6 @@
+{
+  "name": "Field Notes — Vintage Notebook Portfolio",
+  "description": "A tactile vintage cloth-bound notebook portfolio on a warm wooden desk with handwritten pencil notes, realistic left-swipe page turning, clickable pencil links, and organic paper foley sounds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+:root {
+  --desk-fallback: #261b13;
+  --cover-cloth: #2d3d33;
+  --cover-spine: #1d2922;
+  --paper-base: #f2e8d2;
+  --paper-edge: #e2d1b1;
+  --paper-rule: rgba(84, 112, 138, 0.23);
+  --paper-margin: rgba(176, 74, 68, 0.34);
+  --pencil-ink: #34312c;
+  --pencil-dark: #1d1b18;
+  --pencil-muted: #625b51;
+  --sticker-paper: #f6efe0;
+  --sticker-border: #8c3c32;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.font-hand-title {
+  font-family: "Caveat", cursive;
+}
+
+.font-pencil {
+  font-family: "Kalam", cursive;
+}
+
+.font-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Authentic 2B graphite pencil subtle softness */
+.pencil-text {
+  color: var(--pencil-ink);
+  text-shadow:
+    0.35px 0.35px 0 rgba(52, 49, 44, 0.16),
+    -0.25px 0 0 rgba(52, 49, 44, 0.08);
+}
+
+.pencil-muted {
+  color: var(--pencil-muted);
+  text-shadow: 0.25px 0.25px 0 rgba(98, 91, 81, 0.12);
+}
+
+/* Clickable pencil-written links with hand-drawn graphite underline */
+.pencil-link {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  color: #2e2b26;
+  text-decoration: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.5 Q 28 3.2, 60 5.1 T 119 4.3' fill='none' stroke='%23433e37' stroke-width='1.55' stroke-linecap='round' opacity='0.78'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 96%;
+  background-size: 100% 6px;
+  padding-bottom: 2px;
+  transition: color 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease, transform 160ms ease;
+}
+
+.pencil-link:hover,
+.pencil-link:focus-visible {
+  color: #141210;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.4 Q 30 2.8, 60 5.0 T 119 4.0 M2 6.6 Q 42 5.4, 117 5.8' fill='none' stroke='%231d1a16' stroke-width='1.65' stroke-linecap='round' opacity='0.95'/%3E%3C/svg%3E");
+  outline: none;
+}
+
+.pencil-link:focus-visible {
+  box-shadow: 0 0 0 2px rgba(140, 60, 50, 0.45);
+  border-radius: 2px;
+}
+
+/* Vintage ruled notebook horizontal lines (28px baseline rhythm) */
+.ruled-paper-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    var(--paper-rule) 27px,
+    var(--paper-rule) 28px
+  );
+  background-position: 0 0;
+}
+
+/* Subtle custom scrollbar inside ruled page body when viewport is very short */
+.page-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(98, 91, 81, 0.25) transparent;
+}
+
+.page-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.page-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.page-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(98, 91, 81, 0.25);
+  border-radius: 9999px;
+}
+
+/* 3D book perspective & sheet transform mechanics */
+/* Perspective sits directly on .book-body (transform-style: flat) so CSS z-index
+   deterministically controls sheet stacking while each .book-sheet turns in true 3D. */
+.book-body {
+  perspective: 2400px;
+  perspective-origin: 42% 50%;
+}
+
+.book-sheet {
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.sheet-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.sheet-face-front {
+  transform: translateZ(1px);
+}
+
+.sheet-face-back {
+  transform: rotateY(180deg) translateZ(1px);
+}
+
+/* Subtle paper corner curl hint on hover */
+.corner-peel {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+}
+
+.corner-peel:hover {
+  transform: scale(1.14) translate(-2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-sheet,
+  .book-stage-shift {
+    transition-duration: 120ms !important;
+  }
+}
