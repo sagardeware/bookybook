@@ -1,9 +1,8 @@
 /**
- * Editable Portfolio Data Module
+ * Portfolio Data — Sagar Deware
  * -------------------------------------------------------------------
- * Update your personal details, experience, projects, achievements,
- * and skills here. Everything renders directly as handwritten pencil
- * notes inside the vintage notebook.
+ * All details render directly as handwritten blue-ink notes inside
+ * the vintage cloth-bound notebook across 5 fixed non-scrolling pages.
  */
 
 export interface CoverInfo {
@@ -13,6 +12,8 @@ export interface CoverInfo {
   year: string;
   location: string;
   email: string;
+  phoneLabel: string;
+  phoneHref: string;
   githubLabel: string;
   githubUrl: string;
   linkedinLabel: string;
@@ -26,197 +27,243 @@ export interface ExperienceItem {
   company: string;
   period: string;
   location: string;
-  bullets: string[];
+  bullets: { label: string; text: string }[];
   stack: string;
+}
+
+export interface EducationItem {
+  degree: string;
+  school: string;
+  period: string;
+  location: string;
+  focus: string;
 }
 
 export interface ProjectItem {
   id: string;
   title: string;
-  year: string;
-  summary: string;
-  highlight: string;
+  subtitle: string;
   stack: string;
-  liveLabel?: string;
-  liveUrl?: string;
-  repoLabel?: string;
-  repoUrl?: string;
-}
-
-export interface AchievementItem {
-  id: string;
-  title: string;
-  detail: string;
-  year: string;
+  repoLabel: string;
+  repoUrl: string;
+  points: { label: string; text: string }[];
 }
 
 export interface SkillGroup {
   id: string;
   category: string;
   items: string[];
-  proficiencyMarks: number; // 1..5 subtle pencil tally marks
 }
 
 export interface PortfolioData {
   cover: CoverInfo;
+  summary: string;
   experience: ExperienceItem[];
+  education: EducationItem;
   projects: ProjectItem[];
-  achievements: AchievementItem[];
   skills: SkillGroup[];
   closingNote: string;
 }
 
 export const PORTFOLIO_DATA: PortfolioData = {
   cover: {
-    name: 'Aarav Sharma',
-    role: 'Full-Stack Software Developer',
-    notebookNo: 'No. 04',
+    name: 'Sagar Deware',
+    role: 'Software Engineer · Backend & Cloud',
+    notebookNo: 'No. 01',
     year: '2026',
-    location: 'Bengaluru, India',
-    email: 'aarav.sharma.dev@gmail.com',
-    githubLabel: 'github.com/aarav-sharma',
-    githubUrl: 'https://github.com',
-    linkedinLabel: 'linkedin.com/in/aaravsharma',
-    linkedinUrl: 'https://linkedin.com',
-    availabilityNote: 'Open to full-stack & product engineering roles',
+    location: 'Bangalore, India',
+    email: 'sagardevre297964@gmail.com',
+    phoneLabel: '+91 96913 37249',
+    phoneHref: 'tel:+919691337249',
+    githubLabel: 'github.com/sagardeware',
+    githubUrl: 'https://github.com/sagardeware',
+    linkedinLabel: 'linkedin.com/in/sagardeware',
+    linkedinUrl: 'https://linkedin.com/in/sagardeware',
+    availabilityNote: 'Backend services, SaaS workflows & distributed systems',
   },
+
+  summary:
+    'Software Engineer with 1+ year of experience building backend services, SaaS workflows, and automation systems in Java, Spring Boot, SQL, REST APIs, event-driven processing & cloud deployments.',
 
   experience: [
     {
-      id: 'exp-1',
-      role: 'Senior Full-Stack Developer',
-      company: 'Northstar Ledger Labs',
-      period: '2024 – Present',
-      location: 'Bengaluru',
+      id: 'exp-leucine-ft',
+      role: 'Software Engineer (Full-time)',
+      company: 'Leucine Pvt Ltd',
+      period: 'May 2025 – Dec 2025',
+      location: 'Bangalore',
       bullets: [
-        'Architected a real-time reconciliation workspace in React, TypeScript & Node.js serving 42k+ monthly finance teams.',
-        'Cut p95 PostgreSQL reporting query latency from 1.9s down to 180ms via composite indexing and streaming exports.',
-        'Led design-system migration and mentored 4 engineers across API contracts, CI checks, and zero-downtime releases.',
+        {
+          label: 'SaaS & Stripe',
+          text: 'Built subscription & billing backend for 100+ users with event-driven Stripe webhook sync.',
+        },
+        {
+          label: 'API & Events',
+          text: 'Optimized SQL & Supabase RPCs; built idempotent async workflows on Supabase Edge Functions.',
+        },
+        {
+          label: 'Auth & QA',
+          text: 'Integrated Google SSO onboarding and 60+ Playwright tests in GitHub Actions CI.',
+        },
       ],
-      stack: 'TypeScript · React · Node.js · PostgreSQL · Redis',
+      stack: 'Stripe · SQL · Supabase Edge Functions · Google SSO · Playwright · GitHub Actions',
     },
     {
-      id: 'exp-2',
-      role: 'Full-Stack Engineer',
-      company: 'Kiteway Commerce',
-      period: '2022 – 2024',
-      location: 'Pune / Hybrid',
+      id: 'exp-leucine-intern',
+      role: 'Software Engineer Intern',
+      company: 'Leucine Pvt Ltd',
+      period: 'Dec 2024 – Apr 2025',
+      location: 'Bangalore',
       bullets: [
-        'Built multi-vendor storefront checkout & webhook settlement pipeline processing $1.8M+ monthly order volume.',
-        'Reduced checkout drop-off by 19% after reworking client state hydration and optimistic cart mutations.',
-        'Containerized background workers with BullMQ & Docker, eliminating manual invoice retry queues.',
+        {
+          label: 'Data Sync',
+          text: 'Developed SAP HANA batch synchronization services with idempotent updates for consistent data.',
+        },
+        {
+          label: 'Document Processing',
+          text: 'Built backend extraction pipelines for structured data from FDA regulatory documents.',
+        },
+        {
+          label: 'Automation',
+          text: 'Implemented asynchronous email workflows for operational alerts, reducing manual work.',
+        },
+        {
+          label: 'Cloud Deployment',
+          text: 'Deployed and maintained production services on GCP virtual machines for stable releases.',
+        },
       ],
-      stack: 'Next.js · Express · Prisma · Docker · AWS',
-    },
-    {
-      id: 'exp-3',
-      role: 'Software Engineering Intern',
-      company: 'Veridian Cloud Systems',
-      period: '2021 – 2022',
-      location: 'Remote',
-      bullets: [
-        'Shipped internal incident timeline explorer and webhook replay inspector used daily by 60+ support engineers.',
-        'Automated end-to-end API regression suite covering 140+ endpoints in GitHub Actions.',
-      ],
-      stack: 'React · Python · FastAPI · SQLite',
+      stack: 'SAP HANA · Batch Processing · GCP VMs · Async Workflows',
     },
   ],
+
+  education: {
+    degree: 'B.Tech in Computer Science',
+    school: 'Indian Institute of Information Technology, Vadodara',
+    period: 'Oct 2020 – Jul 2024',
+    location: 'Gandhinagar, India',
+    focus: 'Modular architecture, database optimization, caching & distributed system design.',
+  },
 
   projects: [
     {
-      id: 'proj-1',
-      title: 'PulseGrid — Distributed Uptime & Trace Notebook',
-      year: '2025',
-      summary:
-        'Lightweight self-hosted monitoring studio that captures HTTP latency checks, webhook payloads, and incident timelines across 6 edge regions.',
-      highlight: 'Handles 120k+ daily checks on a single $12 node with sub-40ms dashboard loads.',
-      stack: 'TypeScript · React · Node.js · TimescaleDB · WebSockets',
-      liveLabel: 'pulsegrid.dev',
-      liveUrl: 'https://github.com',
-      repoLabel: 'github.com/aarav-sharma/pulsegrid',
-      repoUrl: 'https://github.com',
+      id: 'proj-thought-network',
+      title: 'Thought Network',
+      subtitle: 'Social Media Application',
+      stack: 'Java · Spring Boot · React · PostgreSQL · Redis · Docker',
+      repoLabel: 'github.com/sagardeware/thought-network',
+      repoUrl: 'https://github.com/sagardeware/thought-network',
+      points: [
+        {
+          label: 'Architecture',
+          text: 'Layered Spring Boot backend separating API controllers, business logic, and data access.',
+        },
+        {
+          label: 'REST APIs',
+          text: 'Endpoints for posts, comments, likes, follows, bookmarks & personalized feeds with validation.',
+        },
+        {
+          label: 'Security',
+          text: 'JWT authentication and role-based authorization (RBAC) protecting application routes.',
+        },
+        {
+          label: 'Data & Caching',
+          text: 'Indexed PostgreSQL schemas + Redis caching for feeds with consistency invalidation.',
+        },
+        {
+          label: 'Deployment',
+          text: 'Containerized with Docker and environment-based configs for reproducible deployments.',
+        },
+      ],
     },
     {
-      id: 'proj-2',
-      title: 'Draftloom — Local-First Collaborative Markdown',
-      year: '2024',
-      summary:
-        'Offline-ready technical writing editor using CRDT sync so distributed engineering teams can co-edit RFCs with zero merge conflicts.',
-      highlight: 'Featured on Hacker News front page with 1.4k+ GitHub stars and 18 community contributors.',
-      stack: 'React · Yjs CRDT · IndexedDB · Express · Tailwind',
-      liveLabel: 'draftloom.app',
-      liveUrl: 'https://github.com',
-      repoLabel: 'github.com/aarav-sharma/draftloom',
-      repoUrl: 'https://github.com',
-    },
-    {
-      id: 'proj-3',
-      title: 'LedgerSnap — Receipt & Expense Parser API',
-      year: '2023',
-      summary:
-        'Developer-friendly microservice that extracts line items, GST breakdowns, and structured CSV exports from scanned invoices.',
-      highlight: '97.4% field extraction accuracy across 4,500+ test invoices with idempotent webhook delivery.',
-      stack: 'Node.js · PostgreSQL · BullMQ · S3 · Docker',
-      liveLabel: 'ledgersnap.io',
-      liveUrl: 'https://github.com',
-      repoLabel: 'github.com/aarav-sharma/ledgersnap',
-      repoUrl: 'https://github.com',
-    },
-  ],
-
-  achievements: [
-    {
-      id: 'ach-1',
-      title: '1st Place — FinTech Track, IndiaFOSS Hackathon',
-      detail: 'Built an offline-first UPI reconciliation ledger in 36 hours among 210 participating teams.',
-      year: '2024',
-    },
-    {
-      id: 'ach-2',
-      title: 'Open-Source Maintainer (1.9k+ combined GitHub stars)',
-      detail: 'Author of Draftloom & contributor to Vite and Drizzle ORM documentation and type utilities.',
-      year: '2024',
-    },
-    {
-      id: 'ach-3',
-      title: 'AWS Certified Solutions Architect – Associate',
-      detail: 'Designed resilient multi-AZ container & RDS production deployments.',
-      year: '2023',
-    },
-    {
-      id: 'ach-4',
-      title: 'Speaker — JSConf Regional Meetup, Bengaluru',
-      detail: 'Talk on "Practical Local-First Sync & Optimistic UI Patterns in React".',
-      year: '2025',
+      id: 'proj-ecom-microservices',
+      title: 'E-Commerce Microservices Platform',
+      subtitle: 'Distributed E-Commerce Application',
+      stack: 'Java · Spring Boot · Apache Kafka · Redis · Spring Cloud · Docker',
+      repoLabel: 'github.com/sagardeware/ecom-microservice-application',
+      repoUrl: 'https://github.com/sagardeware/ecom-microservice-application',
+      points: [
+        {
+          label: 'Services',
+          text: 'Independent Product, Order, Inventory, User & Notification services with clear boundaries.',
+        },
+        {
+          label: 'Communication',
+          text: 'OpenFeign for synchronous calls and Apache Kafka for decoupled async event workflows.',
+        },
+        {
+          label: 'Gateway & Discovery',
+          text: 'Spring Cloud Gateway for centralized routing/filtering with Eureka dynamic discovery.',
+        },
+        {
+          label: 'Reliability & Cache',
+          text: 'Idempotent events, eventual consistency, JWT/RBAC security & Redis product caching.',
+        },
+        {
+          label: 'Containerization',
+          text: 'Docker & Docker Compose setup for reproducible environments and coordinated startup.',
+        },
+      ],
     },
   ],
 
   skills: [
     {
-      id: 'skill-fe',
+      id: 'skills-lang',
+      category: 'Languages',
+      items: ['Java', 'SQL', 'JavaScript', 'TypeScript'],
+    },
+    {
+      id: 'skills-be',
+      category: 'Backend',
+      items: [
+        'Spring Boot',
+        'Spring MVC',
+        'Spring Data JPA',
+        'Hibernate',
+        'Java Servlets',
+        'JDBC',
+        'REST APIs',
+        'Microservices',
+      ],
+    },
+    {
+      id: 'skills-db',
+      category: 'Databases & Caching',
+      items: ['PostgreSQL', 'MySQL', 'Redis'],
+    },
+    {
+      id: 'skills-msg',
+      category: 'Messaging & Architecture',
+      items: [
+        'Apache Kafka',
+        'Event-Driven Architecture',
+        'Distributed Systems',
+        'Idempotency',
+        'Batch Processing',
+        'Caching',
+      ],
+    },
+    {
+      id: 'skills-cloud',
+      category: 'Cloud, DevOps & Testing',
+      items: [
+        'Docker',
+        'Docker Compose',
+        'GCP',
+        'GitHub Actions',
+        'CI/CD',
+        'Supabase Edge Functions',
+        'Playwright',
+        'Integration & Smoke Testing',
+      ],
+    },
+    {
+      id: 'skills-fe',
       category: 'Frontend',
-      items: ['TypeScript', 'React 19', 'Next.js', 'Tailwind CSS', 'HTML/CSS 3D', 'Vite'],
-      proficiencyMarks: 5,
-    },
-    {
-      id: 'skill-be',
-      category: 'Backend & APIs',
-      items: ['Node.js', 'Express', 'Python / FastAPI', 'REST & GraphQL', 'WebSockets', 'BullMQ'],
-      proficiencyMarks: 5,
-    },
-    {
-      id: 'skill-db',
-      category: 'Data & Storage',
-      items: ['PostgreSQL', 'Redis', 'Prisma / Drizzle', 'MongoDB', 'IndexedDB'],
-      proficiencyMarks: 4,
-    },
-    {
-      id: 'skill-ops',
-      category: 'Cloud & Craft',
-      items: ['Docker', 'AWS (EC2, S3, RDS)', 'GitHub Actions', 'Linux', 'Testing (Vitest, Playwright)'],
-      proficiencyMarks: 4,
+      items: ['React.js', 'Next.js', 'Tailwind CSS'],
     },
   ],
 
-  closingNote: 'Thank you for flipping through — feel free to write anytime.',
+  closingNote: 'Thanks for flipping through — feel free to reach out anytime.',
 };

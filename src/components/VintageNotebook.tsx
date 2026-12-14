@@ -3,60 +3,32 @@ import { notebookSounds } from '../audio/notebookSounds';
 import { PortfolioData } from '../data/portfolioData';
 import { NotebookCoverFront, NotebookCoverInside } from './NotebookCover';
 import {
-  AchievementsSkillsPage,
-  ExperiencePage,
-  ProjectsPage,
+  ExperiencePageOne,
+  ExperiencePageTwo,
+  ProjectsPageOne,
+  ProjectsPageTwo,
+  SkillsPage,
 } from './NotebookPages';
 import { BlankPaperBack, RuledPageFrame } from './RuledPageFrame';
 
 const DESK_TEXTURE = '/src/assets/images/warm_oak_desk_1797255480985.jpg';
 
-const MAX_PAGE = 3; // 0 = Cover, 1 = Experience, 2 = Projects, 3 = Achievements & Skills
+// 0 = Cover, 1 = Experience (Full-time & Summary), 2 = Experience (Intern) & Education,
+// 3 = Projects (Thought Network), 4 = Projects (E-Commerce Microservices), 5 = Skills Summary
+const MAX_PAGE = 5;
 
 interface DragState {
-  sheetIndex: number; // 0, 1, or 2
+  sheetIndex: number; // 0..5
   progress: number; // 0 (flat right) -> 1 (turned flat left)
   direction: 'next' | 'prev';
 }
 
-interface SectionTab {
-  page: number;
-  label: string;
-  topPercent: number;
-  paperTint: string;
-  activeTint: string;
+interface PageDefinition {
+  heading: string;
+  pageNumber: string;
+  backHint: string;
+  render: () => React.ReactNode;
 }
-
-const SECTION_TABS: SectionTab[] = [
-  {
-    page: 0,
-    label: 'Cover',
-    topPercent: 14,
-    paperTint: '#dfd2b6',
-    activeTint: '#efe4cc',
-  },
-  {
-    page: 1,
-    label: 'Experience',
-    topPercent: 32,
-    paperTint: '#e7dac0',
-    activeTint: '#f5ebd6',
-  },
-  {
-    page: 2,
-    label: 'Projects',
-    topPercent: 52,
-    paperTint: '#e3d5b7',
-    activeTint: '#f4e8cf',
-  },
-  {
-    page: 3,
-    label: 'Skills',
-    topPercent: 70,
-    paperTint: '#ded0b2',
-    activeTint: '#f2e6cb',
-  },
-];
 
 interface VintageNotebookProps {
   data: PortfolioData;
@@ -75,12 +47,10 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
   const currentPageRef = useRef(currentPage);
   currentPageRef.current = currentPage;
 
-  const isCascadingRef = useRef(false);
   const cascadeTimersRef = useRef<number[]>([]);
   const animTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
-  // Pointer gesture tracking
   const pointerRef = useRef<{
     active: boolean;
     pointerId: number | null;
@@ -99,7 +69,6 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
     drag: null,
   });
 
-  // Track viewport size for precise right-page-focused framing
   useEffect(() => {
     const handleResize = () => {
       setViewport({ w: window.innerWidth, h: window.innerHeight });
@@ -108,7 +77,6 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Cleanup timers on unmount
   useEffect(() => {
     return () => {
       cascadeTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -117,28 +85,25 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
     };
   }, []);
 
-  // Compute generous single-page dimensions so closed & open pages stay equally crisp
+  // Generous single-page proportions (even wider on mobile now that side tabs are removed)
   const { pageWidth, pageHeight, isMobile } = useMemo(() => {
     const mobile = viewport.w < 768;
     if (mobile) {
-      // Leave slim spine margin on left + protruding tabs space on right
-      const maxH = Math.min(viewport.h * 0.9, 710);
-      const maxW = Math.min(viewport.w - 54, 430);
-      const w = Math.max(270, Math.min(maxW, maxH * 0.72));
-      const h = Math.max(440, Math.min(maxH, w / 0.66));
+      const maxH = Math.min(viewport.h * 0.92, 720);
+      const maxW = Math.min(viewport.w - 24, 450);
+      const w = Math.max(280, Math.min(maxW, maxH * 0.72));
+      const h = Math.max(460, Math.min(maxH, w / 0.65));
       return { pageWidth: Math.round(w), pageHeight: Math.round(h), isMobile: true };
     }
 
-    // Laptop / Desktop: large, zoomed-in right-page hero (~540-630px wide)
     const maxH = Math.min(viewport.h * 0.9, 835);
     const idealW = maxH * 0.74;
-    const maxW = Math.min(viewport.w * 0.6, 630);
+    const maxW = Math.min(viewport.w * 0.62, 635);
     const w = Math.max(440, Math.min(idealW, maxW));
     const h = Math.min(maxH, w / 0.72);
     return { pageWidth: Math.round(w), pageHeight: Math.round(h), isMobile: false };
   }, [viewport]);
 
-  // Trigger brief top-layer elevation while a sheet animates to its resting angle
   const markSheetAnimating = useCallback((sheetIndex: number) => {
     setAnimatingSheet(sheetIndex);
     if (animTimerRef.current) window.clearTimeout(animTimerRef.current);
@@ -150,7 +115,6 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
   const clearCascade = useCallback(() => {
     cascadeTimersRef.current.forEach((id) => window.clearTimeout(id));
     cascadeTimersRef.current = [];
-    isCascadingRef.current = false;
   }, []);
 
   const stepToPage = useCallback(
@@ -175,12 +139,11 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
         return;
       }
 
-      // Multi-page jump via protruding tabs or "close notebook": crisp staggered cascade
-      isCascadingRef.current = true;
+      // Multi-page closing flutter back to cover
       for (let s = 1; s <= steps; s++) {
         const nextPageValue = direction === 'next' ? start + s : start - s;
         const turningIndex = direction === 'next' ? start + s - 1 : start - s;
-        const delay = (s - 1) * 155;
+        const delay = (s - 1) * 115;
 
         const timerId = window.setTimeout(() => {
           markSheetAnimating(turningIndex);
@@ -188,10 +151,7 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
           if (nextPageValue === 0) {
             notebookSounds.playBookClose();
           } else {
-            notebookSounds.playPageFlip(direction, 0.85);
-          }
-          if (s === steps) {
-            isCascadingRef.current = false;
+            notebookSounds.playPageFlip(direction, 0.75);
           }
         }, delay);
 
@@ -229,7 +189,6 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
     copyTimerRef.current = window.setTimeout(() => setCopiedEmail(false), 2000);
   }, [data.cover.email]);
 
-  // Smooth open-factor (0 when closed, 1 when open, live-tracked while dragging cover)
   const openFactor = useMemo(() => {
     if (dragState && dragState.sheetIndex === 0) {
       return dragState.progress;
@@ -239,29 +198,24 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
 
   /**
    * Right-Page-Focused Responsive Framing:
-   * - Mobile: Closed notebook sits zoomed-in across the viewport with tabs
-   *   fitting cleanly on the right; once opened, the spine hugs the left edge
-   *   so the active RIGHT page fills the phone screen while turned left pages
-   *   sweep completely off-screen to the left.
+   * - Mobile: Closed notebook sits centered; once opened, the spine sits right
+   *   at the left edge so the active RIGHT page fills the phone viewport while
+   *   turned left pages sweep off-screen to the left.
    * - Laptop / Desktop: Closed cover sits large and zoomed-in; once opened,
-   *   the active RIGHT page remains the large hero focus near center-right
-   *   while only a tasteful ~22-26% glimpse of the blank LEFT page peeks in
-   *   along the left edge of the screen.
+   *   the active RIGHT page stays dominant near center-right while only a
+   *   tasteful ~24% glimpse of the blank LEFT page peeks in from the left.
    */
   const stageTranslateX = useMemo(() => {
+    const centeredLeft = (viewport.w - pageWidth) / 2;
     if (isMobile) {
-      const centeredLeft = (viewport.w - pageWidth) / 2;
-      const closedSpineX = Math.max(10, Math.round(centeredLeft - 14));
+      const closedSpineX = Math.max(10, Math.round(centeredLeft));
       const openSpineX = 10;
       const currentSpineX = closedSpineX + (openSpineX - closedSpineX) * openFactor;
       return Math.round(currentSpineX - centeredLeft);
     }
 
-    const centeredLeft = (viewport.w - pageWidth) / 2;
     const closedSpineX = centeredLeft;
-    // Target ~23-26% of viewport width for the subtle left-page glimpse,
-    // ensuring the right page + tabs always stay comfortably inside the viewport.
-    const maxSpineX = Math.max(120, viewport.w - pageWidth - 64);
+    const maxSpineX = Math.max(110, viewport.w - pageWidth - 36);
     const openSpineX = Math.min(maxSpineX, Math.round(viewport.w * 0.25));
     const currentSpineX = closedSpineX + (openSpineX - closedSpineX) * openFactor;
     return Math.round(currentSpineX - centeredLeft);
@@ -283,7 +237,6 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
 
       clearCascade();
 
-      // Tactile touch sound whenever user physically touches the cover or paper
       if (currentPageRef.current === 0) {
         notebookSounds.playCoverTouch();
       } else {
@@ -313,17 +266,16 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
 
       if (state.intent === 'undecided') {
         const dist = Math.hypot(dx, dy);
-        if (dist < 10) return;
+        if (dist < 8) return;
 
-        if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+        if (Math.abs(dx) >= Math.abs(dy) * 0.9) {
           state.intent = 'horizontal';
           try {
             e.currentTarget.setPointerCapture(e.pointerId);
           } catch {
-            // Pointer capture optional
+            // Optional capture
           }
         } else {
-          // User is scrolling vertically inside a page
           state.intent = 'vertical';
           state.active = false;
           return;
@@ -332,11 +284,10 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
 
       if (state.intent !== 'horizontal') return;
 
-      const dragSpan = Math.max(200, pageWidth * 0.72);
+      const dragSpan = Math.max(185, pageWidth * 0.7);
       const page = currentPageRef.current;
 
       if (dx < 0 && page < MAX_PAGE) {
-        // Left swipe -> opening cover or flipping to next right page
         const progress = Math.min(1, Math.max(0, -dx / dragSpan));
         const nextDrag: DragState = {
           sheetIndex: page,
@@ -346,7 +297,6 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
         state.drag = nextDrag;
         setDragState(nextDrag);
       } else if (dx > 0 && page > 0) {
-        // Right swipe -> flipping previous sheet back from the left stack
         const progress = Math.min(1, Math.max(0, 1 - dx / dragSpan));
         const prevDrag: DragState = {
           sheetIndex: page - 1,
@@ -369,7 +319,7 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
       const dx = e.clientX - state.startX;
       const dy = e.clientY - state.startY;
       const elapsed = Math.max(1, performance.now() - state.startTime);
-      const velocityX = dx / elapsed; // px/ms
+      const velocityX = dx / elapsed;
 
       state.active = false;
       state.pointerId = null;
@@ -381,12 +331,12 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
           e.currentTarget.releasePointerCapture(e.pointerId);
         }
       } catch {
-        // Ignore if not captured
+        // Ignore
       }
 
       setDragState(null);
 
-      // Gentle tap on the visible turned left page on desktop flips back cleanly
+      // Tap on the visible turned left page on desktop flips back cleanly
       if (!drag) {
         const isTap = Math.hypot(dx, dy) < 10 && elapsed < 320;
         if (isTap && !isMobile && currentPageRef.current > 0 && e.clientX < spineClientX - 8) {
@@ -397,17 +347,16 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
 
       const page = currentPageRef.current;
       if (drag.direction === 'next') {
-        const shouldCommit = drag.progress > 0.27 || (velocityX < -0.35 && drag.progress > 0.08);
+        const shouldCommit = drag.progress > 0.26 || (velocityX < -0.32 && drag.progress > 0.08);
         markSheetAnimating(drag.sheetIndex);
         if (shouldCommit && page < MAX_PAGE) {
           setCurrentPage(page + 1);
           notebookSounds.playPageFlip('next', Math.min(1.2, 0.8 + Math.abs(velocityX) * 0.4));
         } else {
-          // Subtle settle back down
           notebookSounds.playPageTouch();
         }
       } else {
-        const shouldCommit = drag.progress < 0.73 || (velocityX > 0.35 && drag.progress < 0.92);
+        const shouldCommit = drag.progress < 0.74 || (velocityX > 0.32 && drag.progress < 0.92);
         markSheetAnimating(drag.sheetIndex);
         if (shouldCommit && page > 0) {
           const target = page - 1;
@@ -425,7 +374,51 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
     [isMobile, markSheetAnimating, spineClientX, stepToPage],
   );
 
-  // Helper to compute angle, z-index, and dynamic curl shadow for movable sheets 0, 1, 2
+  // Ordered physical right-hand content pages (Pages 01..05)
+  const contentPages: PageDefinition[] = useMemo(
+    () => [
+      {
+        heading: 'Experience',
+        pageNumber: '01',
+        backHint: 'swipe right for page 01 →',
+        render: () => <ExperiencePageOne data={data} />,
+      },
+      {
+        heading: 'Experience & Education',
+        pageNumber: '02',
+        backHint: 'swipe right for page 02 →',
+        render: () => <ExperiencePageTwo data={data} />,
+      },
+      {
+        heading: 'Projects',
+        pageNumber: '03',
+        backHint: 'swipe right for projects →',
+        render: () => <ProjectsPageOne data={data} />,
+      },
+      {
+        heading: 'Projects (cont.)',
+        pageNumber: '04',
+        backHint: 'swipe right for page 04 →',
+        render: () => <ProjectsPageTwo data={data} />,
+      },
+      {
+        heading: 'Skills Summary',
+        pageNumber: '05',
+        backHint: '',
+        render: () => (
+          <SkillsPage
+            data={data}
+            copiedEmail={copiedEmail}
+            onCopyEmail={handleCopyEmail}
+            onCloseBook={() => stepToPage(0)}
+          />
+        ),
+      },
+    ],
+    [copiedEmail, data, handleCopyEmail, stepToPage],
+  );
+
+  // Compute angle, z-index, and dynamic curl shadow for movable sheets 0..4
   const getSheetGeometry = (sheetIndex: number) => {
     const isDraggingThis = dragState?.sheetIndex === sheetIndex;
     const isAnimatingThis = animatingSheet === sheetIndex;
@@ -438,16 +431,15 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
 
     let zIndex: number;
     if (isDraggingThis) {
-      zIndex = 60;
+      zIndex = 80;
     } else if (isAnimatingThis) {
-      zIndex = 55;
+      zIndex = 70;
     } else if (sheetIndex < currentPage) {
       zIndex = 10 + sheetIndex;
     } else {
-      zIndex = 40 - sheetIndex;
+      zIndex = 50 - sheetIndex;
     }
 
-    // Specular & fold shadow intensity peaks at 90 degrees mid-turn
     const curlPeak = Math.sin(progress * Math.PI);
     const isInMotion = isDraggingThis || isAnimatingThis;
     const showFront = isInMotion || progress < 0.5;
@@ -459,7 +451,6 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
       angle,
       zIndex,
       isDraggingThis,
-      isInMotion,
       curlPeak,
       showFront,
       showBack,
@@ -467,7 +458,6 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
     };
   };
 
-  // Compute cast shadow falling onto the underlying right page during an active drag
   const getCastShadowOpacity = (targetSheetIndex: number): number => {
     if (!dragState) return 0;
     if (dragState.sheetIndex === targetSheetIndex - 1) {
@@ -477,8 +467,9 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
   };
 
   const sheet0 = getSheetGeometry(0);
-  const sheet1 = getSheetGeometry(1);
-  const sheet2 = getSheetGeometry(2);
+  // Movable inner paper sheets (pages 1..4, rendered from bottom 4 up to top 1)
+  const movablePaperIndices = [4, 3, 2, 1];
+  const basePage = contentPages[4]; // Page 05 (Skills Summary) rests on right base
 
   return (
     <main
@@ -486,10 +477,10 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
       onPointerMove={handleStagePointerMove}
       onPointerUp={finishPointerDrag}
       onPointerCancel={finishPointerDrag}
-      className="relative flex h-dvh w-screen items-center justify-center overflow-hidden bg-[#261b13] touch-pan-y select-none"
+      className="relative flex h-dvh w-screen items-center justify-center overflow-hidden bg-[#261b13] touch-none select-none"
       aria-label="Vintage cloth-bound notebook portfolio"
     >
-      {/* Overhead Warm Oak Wooden Desk Backdrop (scaled cleanly to crop outer edge) */}
+      {/* Overhead Warm Oak Wooden Desk Backdrop */}
       <img
         src={DESK_TEXTURE}
         alt=""
@@ -509,7 +500,7 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
         }}
       />
 
-      {/* 3D Notebook Perspective Stage */}
+      {/* Notebook Stage */}
       <div className="relative flex h-full w-full items-center justify-center">
         <div
           className="book-stage-shift relative"
@@ -537,51 +528,12 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
             }}
           />
 
-          {/* Protruding Vintage Cardstock Paper Tabs along the right page edge */}
-          <nav
-            aria-label="Notebook section tabs"
-            className="pointer-events-none absolute inset-y-0 -right-[29px] sm:-right-[36px] z-[4] w-[34px] sm:w-[42px]"
-          >
-            {SECTION_TABS.map((tab) => {
-              const isActive = currentPage === tab.page;
-              return (
-                <button
-                  key={tab.page}
-                  type="button"
-                  data-no-drag="true"
-                  aria-current={isActive ? 'page' : undefined}
-                  onPointerDown={(e) => {
-                    e.stopPropagation();
-                    notebookSounds.playPageTouch();
-                  }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    stepToPage(tab.page);
-                  }}
-                  style={{
-                    top: `${tab.topPercent}%`,
-                    backgroundColor: isActive ? tab.activeTint : tab.paperTint,
-                    transform: isActive ? 'translateX(4px)' : 'translateX(0px)',
-                  }}
-                  className="pointer-events-auto absolute left-0 flex h-[78px] sm:h-[94px] w-[31px] sm:w-[37px] cursor-pointer items-center justify-center rounded-r-[6px] border border-l-0 border-[#8f7b5b]/55 shadow-[3px_3px_7px_rgba(18,11,6,0.34),inset_2px_0_4px_rgba(80,58,34,0.16)] transition-transform duration-150 hover:translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#f2e8d2]"
-                >
-                  <span
-                    className={`font-hand-title [writing-mode:vertical-rl] rotate-180 whitespace-nowrap text-[0.95rem] sm:text-[1.12rem] font-semibold tracking-wide ${
-                      isActive ? 'text-[#8c3c32]' : 'text-[#4a4339]'
-                    }`}
-                  >
-                    {tab.label}
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Back Hardcover Board Rim & Stacked Vintage Paper Edge Thickness */}
+          {/* Back Hardcover Board Rim */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-[4px] -bottom-[5px] -left-[4px] -right-[9px] z-[1] rounded-r-[15px] rounded-l-[5px] bg-[#223027] shadow-[4px_8px_18px_rgba(12,7,4,0.52)]"
           />
+
           {/* Layered paper block right edge thickness (right rim strip only) */}
           <div
             aria-hidden="true"
@@ -593,7 +545,7 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
             }}
           />
 
-          {/* Left Spine Cloth Edge (always visible so mobile & desktop feel anchored to a physical binding) */}
+          {/* Left Spine Cloth Edge */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-[4px] -bottom-[5px] -left-[7px] z-[20] w-[10px] rounded-l-[5px]"
@@ -606,207 +558,125 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
             }}
           />
 
-          {/* 3D Book Leaf Container (direct perspective owner, explicit z-[10] above back board & edges) */}
+          {/* 3D Book Leaf Container (direct perspective owner, explicit z-[10] above back board & rim) */}
           <div className="book-body relative z-[10] h-full w-full">
-            {/* ============================================================== */}
-            {/* BASE SHEET (Page 03: Achievements & Skills) — Rests on Right   */}
-            {/* ============================================================== */}
+            {/* BASE SHEET (Page 06: Skills & Tools) */}
             <div
               className={`absolute inset-0 z-[5] ${
-                currentPage === 3 && !dragState ? 'pointer-events-auto' : 'pointer-events-none'
+                currentPage === MAX_PAGE && !dragState
+                  ? 'pointer-events-auto'
+                  : 'pointer-events-none'
               }`}
             >
               <RuledPageFrame
-                heading="Achievements & Skills"
-                pageNumber="03"
+                heading={basePage.heading}
+                pageNumber={basePage.pageNumber}
                 year={data.cover.year}
                 canFlipPrev
-                onPrevEdgeClick={() => stepToPage(2)}
+                onPrevEdgeClick={() => stepToPage(MAX_PAGE - 1)}
               >
-                <AchievementsSkillsPage
-                  data={data}
-                  copiedEmail={copiedEmail}
-                  onCopyEmail={handleCopyEmail}
-                  onCloseBook={() => stepToPage(0)}
-                />
+                {basePage.render()}
               </RuledPageFrame>
 
-              {/* Dynamic shadow cast by Sheet 2 while turning */}
-              {getCastShadowOpacity(3) > 0 && (
+              {getCastShadowOpacity(MAX_PAGE) > 0 && (
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 z-40 rounded-r-[8px]"
                   style={{
                     background:
                       'linear-gradient(to right, rgba(22,14,8,0.62) 0%, rgba(22,14,8,0.22) 38%, transparent 78%)',
-                    opacity: getCastShadowOpacity(3),
+                    opacity: getCastShadowOpacity(MAX_PAGE),
                   }}
                 />
               )}
             </div>
 
-            {/* ============================================================== */}
-            {/* SHEET 2 (Front: Page 02 Projects / Back: Blank Ruled Paper)    */}
-            {/* ============================================================== */}
-            <div
-              className="book-sheet absolute inset-0"
-              style={{
-                zIndex: sheet2.zIndex,
-                transform: `rotateY(${sheet2.angle}deg)`,
-                transition: sheet2.isDraggingThis
-                  ? 'none'
-                  : 'transform 600ms cubic-bezier(0.22, 1, 0.36, 1)',
-                pointerEvents: sheet2.isActiveRightPage ? 'auto' : 'none',
-              }}
-            >
-              {/* Front Face (Right Page: Projects) */}
-              <div
-                className={`sheet-face sheet-face-front absolute inset-0 ${
-                  sheet2.showFront ? 'visible' : 'invisible'
-                }`}
-              >
-                <RuledPageFrame
-                  heading="Projects"
-                  pageNumber="02"
-                  year={data.cover.year}
-                  canFlipNext
-                  canFlipPrev
-                  onNextCornerClick={() => stepToPage(3)}
-                  onPrevEdgeClick={() => stepToPage(1)}
+            {/* MOVABLE PAPER SHEETS (Pages 01..05) */}
+            {movablePaperIndices.map((sheetIdx) => {
+              const pageDef = contentPages[sheetIdx - 1];
+              const geom = getSheetGeometry(sheetIdx);
+              const castOpacity = getCastShadowOpacity(sheetIdx);
+
+              return (
+                <div
+                  key={sheetIdx}
+                  className="book-sheet absolute inset-0"
+                  style={{
+                    zIndex: geom.zIndex,
+                    transform: `rotateY(${geom.angle}deg)`,
+                    transition: geom.isDraggingThis
+                      ? 'none'
+                      : 'transform 600ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    pointerEvents: geom.isActiveRightPage ? 'auto' : 'none',
+                  }}
                 >
-                  <ProjectsPage data={data} />
-                </RuledPageFrame>
-
-                {/* Dynamic curl shading on turning front face */}
-                {sheet2.curlPeak > 0.01 && (
+                  {/* Front Face (Right Page) */}
                   <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-40 rounded-r-[8px]"
-                    style={{
-                      background:
-                        'linear-gradient(to left, rgba(255,250,235,0.24) 0%, rgba(30,20,12,0.12) 48%, rgba(20,12,6,0.34) 100%)',
-                      opacity: sheet2.curlPeak * 0.72,
-                    }}
-                  />
-                )}
+                    className={`sheet-face sheet-face-front absolute inset-0 ${
+                      geom.showFront ? 'visible' : 'invisible'
+                    }`}
+                  >
+                    <RuledPageFrame
+                      heading={pageDef.heading}
+                      pageNumber={pageDef.pageNumber}
+                      year={data.cover.year}
+                      canFlipNext
+                      canFlipPrev
+                      onNextCornerClick={() => stepToPage(sheetIdx + 1)}
+                      onPrevEdgeClick={() => stepToPage(sheetIdx - 1)}
+                    >
+                      {pageDef.render()}
+                    </RuledPageFrame>
 
-                {/* Shadow cast by Sheet 1 above */}
-                {getCastShadowOpacity(2) > 0 && (
+                    {geom.curlPeak > 0.01 && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-40 rounded-r-[8px]"
+                        style={{
+                          background:
+                            'linear-gradient(to left, rgba(255,250,235,0.24) 0%, rgba(30,20,12,0.12) 48%, rgba(20,12,6,0.34) 100%)',
+                          opacity: geom.curlPeak * 0.72,
+                        }}
+                      />
+                    )}
+
+                    {castOpacity > 0 && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-40 rounded-r-[8px]"
+                        style={{
+                          background:
+                            'linear-gradient(to right, rgba(22,14,8,0.62) 0%, rgba(22,14,8,0.22) 38%, transparent 78%)',
+                          opacity: castOpacity,
+                        }}
+                      />
+                    )}
+                  </div>
+
+                  {/* Back Face (Turned Left Blank Ruled Paper) */}
                   <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-40 rounded-r-[8px]"
-                    style={{
-                      background:
-                        'linear-gradient(to right, rgba(22,14,8,0.62) 0%, rgba(22,14,8,0.22) 38%, transparent 78%)',
-                      opacity: getCastShadowOpacity(2),
-                    }}
-                  />
-                )}
-              </div>
+                    className={`sheet-face sheet-face-back absolute inset-0 ${
+                      geom.showBack ? 'visible' : 'invisible'
+                    }`}
+                  >
+                    <BlankPaperBack pageHint={pageDef.backHint} />
+                    {geom.curlPeak > 0.01 && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-40 rounded-l-[8px]"
+                        style={{
+                          background:
+                            'linear-gradient(to right, rgba(255,248,232,0.2) 0%, rgba(28,18,10,0.24) 100%)',
+                          opacity: geom.curlPeak * 0.65,
+                        }}
+                      />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
 
-              {/* Back Face (Turned Left Blank Paper) */}
-              <div
-                className={`sheet-face sheet-face-back absolute inset-0 ${
-                  sheet2.showBack ? 'visible' : 'invisible'
-                }`}
-              >
-                <BlankPaperBack pageHint="swipe right for projects →" />
-                {sheet2.curlPeak > 0.01 && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-40 rounded-l-[8px]"
-                    style={{
-                      background:
-                        'linear-gradient(to right, rgba(255,248,232,0.2) 0%, rgba(28,18,10,0.24) 100%)',
-                      opacity: sheet2.curlPeak * 0.65,
-                    }}
-                  />
-                )}
-              </div>
-            </div>
-
-            {/* ============================================================== */}
-            {/* SHEET 1 (Front: Page 01 Experience / Back: Blank Ruled Paper)  */}
-            {/* ============================================================== */}
-            <div
-              className="book-sheet absolute inset-0"
-              style={{
-                zIndex: sheet1.zIndex,
-                transform: `rotateY(${sheet1.angle}deg)`,
-                transition: sheet1.isDraggingThis
-                  ? 'none'
-                  : 'transform 600ms cubic-bezier(0.22, 1, 0.36, 1)',
-                pointerEvents: sheet1.isActiveRightPage ? 'auto' : 'none',
-              }}
-            >
-              {/* Front Face (Right Page: Experience) */}
-              <div
-                className={`sheet-face sheet-face-front absolute inset-0 ${
-                  sheet1.showFront ? 'visible' : 'invisible'
-                }`}
-              >
-                <RuledPageFrame
-                  heading="Experience"
-                  pageNumber="01"
-                  year={data.cover.year}
-                  canFlipNext
-                  canFlipPrev
-                  onNextCornerClick={() => stepToPage(2)}
-                  onPrevEdgeClick={() => stepToPage(0)}
-                >
-                  <ExperiencePage data={data} />
-                </RuledPageFrame>
-
-                {sheet1.curlPeak > 0.01 && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-40 rounded-r-[8px]"
-                    style={{
-                      background:
-                        'linear-gradient(to left, rgba(255,250,235,0.24) 0%, rgba(30,20,12,0.12) 48%, rgba(20,12,6,0.34) 100%)',
-                      opacity: sheet1.curlPeak * 0.72,
-                    }}
-                  />
-                )}
-
-                {/* Shadow cast by Cloth Cover above as it opens */}
-                {getCastShadowOpacity(1) > 0 && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-40 rounded-r-[8px]"
-                    style={{
-                      background:
-                        'linear-gradient(to right, rgba(16,10,6,0.72) 0%, rgba(16,10,6,0.28) 42%, transparent 82%)',
-                      opacity: getCastShadowOpacity(1),
-                    }}
-                  />
-                )}
-              </div>
-
-              {/* Back Face (Turned Left Blank Paper) */}
-              <div
-                className={`sheet-face sheet-face-back absolute inset-0 ${
-                  sheet1.showBack ? 'visible' : 'invisible'
-                }`}
-              >
-                <BlankPaperBack pageHint="swipe right for experience →" />
-                {sheet1.curlPeak > 0.01 && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-40 rounded-l-[8px]"
-                    style={{
-                      background:
-                        'linear-gradient(to right, rgba(255,248,232,0.2) 0%, rgba(28,18,10,0.24) 100%)',
-                      opacity: sheet1.curlPeak * 0.65,
-                    }}
-                  />
-                )}
-              </div>
-            </div>
-
-            {/* ============================================================== */}
-            {/* SHEET 0 (Front: Cloth Cover + Stickers / Back: Inside Cover)   */}
-            {/* ============================================================== */}
+            {/* SHEET 0: Vintage Cloth Front Cover + Inside Cover */}
             <div
               className="book-sheet absolute -top-[4px] -bottom-[5px] -left-[3px] -right-[6px]"
               style={{
@@ -818,7 +688,6 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
                 pointerEvents: sheet0.isActiveRightPage ? 'auto' : 'none',
               }}
             >
-              {/* Front Face: Vintage Cloth Cover with Name & Contact Stickers */}
               <div
                 className={`sheet-face sheet-face-front absolute inset-0 ${
                   sheet0.showFront ? 'visible' : 'invisible'
@@ -844,7 +713,6 @@ export const VintageNotebook: React.FC<VintageNotebookProps> = ({ data }) => {
                 )}
               </div>
 
-              {/* Back Face: Inside Cloth Cover Endpaper */}
               <div
                 className={`sheet-face sheet-face-back absolute inset-0 ${
                   sheet0.showBack ? 'visible' : 'invisible'

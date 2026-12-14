@@ -15,12 +15,8 @@ interface RuledPageFrameProps {
 
 /**
  * Authentic vintage ruled notebook right-hand page.
- * Features:
- *  - High-resolution aged cotton paper grain
- *  - Top notebook header margin (handwritten heading + Page / Date block)
- *  - Classic vertical crimson left margin rule
- *  - Horizontal ruled lines aligned to the handwritten pencil baseline
- *  - Realistic curved binding crease shadow and subtle corner peel hint
+ * Strictly non-scrolling (overflow-hidden): text sits fixed on the ruled lines
+ * just like real ink written on physical paper.
  */
 export const RuledPageFrame: React.FC<RuledPageFrameProps> = ({
   heading,
@@ -38,7 +34,7 @@ export const RuledPageFrame: React.FC<RuledPageFrameProps> = ({
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden rounded-r-[8px] rounded-l-[2px] bg-[#f3e9d2] select-none shadow-[inset_0_0_24px_rgba(128,96,54,0.14)]">
-      {/* Aged vintage handmade cotton paper texture cropped cleanly (no blend-mode glitches in 3D) */}
+      {/* Aged vintage handmade cotton paper texture cropped cleanly */}
       <img
         src={PAPER_TEXTURE}
         alt=""
@@ -60,11 +56,11 @@ export const RuledPageFrame: React.FC<RuledPageFrameProps> = ({
       {/* Classic vertical crimson left margin line */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-[38px] sm:left-[54px] z-[5] w-[1.5px] bg-[#b04a44]/38"
+        className="pointer-events-none absolute inset-y-0 left-[32px] sm:left-[52px] z-[5] w-[1.5px] bg-[#b04a44]/38"
       />
 
       {/* Authentic Notebook Top Header Area (above the horizontal ruling lines) */}
-      <div className="relative z-20 flex h-[62px] sm:h-[74px] shrink-0 items-end justify-between border-b-[1.5px] border-[#b04a44]/38 pl-[48px] sm:pl-[68px] pr-5 sm:pr-8 pb-1.5 sm:pb-2">
+      <div className="relative z-20 flex h-[50px] sm:h-[68px] shrink-0 items-end justify-between border-b-[1.5px] border-[#b04a44]/38 pl-[42px] sm:pl-[64px] pr-4 sm:pr-7 pb-1 sm:pb-1.5">
         {/* Double thin header underline like classic notebooks */}
         <div
           aria-hidden="true"
@@ -72,54 +68,54 @@ export const RuledPageFrame: React.FC<RuledPageFrameProps> = ({
         />
 
         {/* Handwritten Page Heading sitting naturally on the page header */}
-        <div className="relative flex items-baseline gap-2.5">
-          <h2 className="font-hand-title pencil-text text-[1.95rem] sm:text-[2.4rem] leading-none font-bold tracking-tight">
+        <div className="relative flex items-baseline gap-2">
+          <h2 className="font-hand-title pencil-text text-[1.48rem] sm:text-[2.2rem] leading-none font-bold tracking-tight">
             {heading}
           </h2>
-          {/* Subtle hand-drawn pencil flourish underline under heading */}
+          {/* Hand-drawn blue-ink flourish underline under heading */}
           <svg
             aria-hidden="true"
             viewBox="0 0 120 10"
-            className="pointer-events-none absolute -bottom-1 left-0 h-[7px] w-[108%] opacity-65"
+            className="pointer-events-none absolute -bottom-1 left-0 h-[6px] w-[106%] opacity-70"
             preserveAspectRatio="none"
           >
             <path
               d="M2 6.5 Q 35 2.5, 68 5.8 T 118 4.2"
               fill="none"
-              stroke="#3b3731"
+              stroke="#1b3b6f"
               strokeWidth="1.6"
               strokeLinecap="round"
             />
           </svg>
         </div>
 
-        {/* Printed Page & Date header prompt filled in with pencil */}
+        {/* Printed Page & Date header prompt filled in with blue ink */}
         <div className="flex flex-col items-end leading-tight pb-0.5">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-label text-[8px] sm:text-[9px] tracking-[0.14em] text-[#7a6f60]/85 uppercase">
+          <div className="flex items-baseline gap-1">
+            <span className="font-label text-[7px] sm:text-[9px] tracking-[0.14em] text-[#7a6f60]/85 uppercase">
               Page
             </span>
-            <span className="font-pencil pencil-text text-[0.95rem] sm:text-[1.08rem] leading-none">
+            <span className="font-pencil pencil-text text-[0.78rem] sm:text-[1rem] leading-none">
               {pageNumber}
             </span>
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-label text-[8px] sm:text-[9px] tracking-[0.14em] text-[#7a6f60]/85 uppercase">
+          <div className="flex items-baseline gap-1">
+            <span className="font-label text-[7px] sm:text-[9px] tracking-[0.14em] text-[#7a6f60]/85 uppercase">
               Date
             </span>
-            <span className="font-pencil pencil-muted text-[0.8rem] sm:text-[0.88rem] leading-none">
+            <span className="font-pencil pencil-muted text-[0.68rem] sm:text-[0.84rem] leading-none">
               {year}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Ruled Notebook Body */}
-      <div className="ruled-paper-lines page-scroll relative z-20 min-h-0 flex-1 overflow-y-auto pb-8">
+      {/* Fixed Non-Scrolling Ruled Notebook Body (ink stays anchored to the paper lines) */}
+      <div className="ruled-paper-lines relative z-20 min-h-0 flex-1 overflow-hidden">
         {children}
       </div>
 
-      {/* Subtle tactile left-edge zone to click back (no web button chrome) */}
+      {/* Subtle tactile left-edge cue to turn back */}
       {canFlipPrev && onPrevEdgeClick && (
         <button
           type="button"
@@ -130,7 +126,7 @@ export const RuledPageFrame: React.FC<RuledPageFrameProps> = ({
             e.stopPropagation();
             onPrevEdgeClick();
           }}
-          className="absolute bottom-2 left-2 z-30 cursor-pointer px-1.5 py-1 font-pencil text-[0.82rem] text-[#625b51]/70 transition-colors hover:text-[#2a2723] focus-visible:outline-2 focus-visible:outline-[#8c3c32]"
+          className="absolute bottom-1.5 left-1.5 z-30 cursor-pointer px-1.5 py-0.5 font-pencil text-[0.75rem] sm:text-[0.84rem] text-[#46628e]/75 transition-colors hover:text-[#0f264f] focus-visible:outline-2 focus-visible:outline-[#1b3b6f]"
         >
           ←
         </button>
@@ -147,7 +143,7 @@ export const RuledPageFrame: React.FC<RuledPageFrameProps> = ({
             e.stopPropagation();
             onNextCornerClick();
           }}
-          className="corner-peel absolute right-0 bottom-0 z-30 h-11 w-11 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#8c3c32]"
+          className="corner-peel absolute right-0 bottom-0 z-30 h-9 w-9 sm:h-11 sm:w-11 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1b3b6f]"
           title="Swipe left or click corner to turn page"
         >
           <span
@@ -172,12 +168,10 @@ interface BlankPaperBackProps {
 
 /**
  * Reverse (left-hand) face of turned paper sheets.
- * Authentic blank vintage ruled paper so desktop users get rich physical
- * open-notebook depth on the left edge while zero vital info sits off-screen.
  */
 export const BlankPaperBack: React.FC<BlankPaperBackProps> = ({ pageHint }) => {
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-l-[8px] rounded-r-[2px] bg-[#eee3cb] select-none shadow-[inset_0_0_22px_rgba(120,90,50,0.14)]">
+    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-l-[8px] rounded-r-[2px] bg-[#eee3cb] select-none shadow-[inset_0_0_22px_rgba(120,90,50,0.14)]">
       <img
         src={PAPER_TEXTURE}
         alt=""
@@ -197,12 +191,12 @@ export const BlankPaperBack: React.FC<BlankPaperBackProps> = ({ pageHint }) => {
       />
 
       {/* Matching top header rule and ruled lines */}
-      <div className="relative z-10 h-[62px] sm:h-[74px] border-b-[1.5px] border-[#b04a44]/25">
+      <div className="relative z-10 h-[50px] sm:h-[68px] shrink-0 border-b-[1.5px] border-[#b04a44]/25">
         <div className="absolute inset-x-0 bottom-[3px] h-[1px] bg-[#54708a]/20" />
       </div>
-      <div className="ruled-paper-lines relative z-10 h-[calc(100%-62px)] sm:h-[calc(100%-74px)] opacity-75">
+      <div className="ruled-paper-lines relative z-10 min-h-0 flex-1 opacity-75">
         {pageHint && (
-          <div className="absolute right-6 bottom-6 font-pencil pencil-muted text-[0.88rem] opacity-55">
+          <div className="absolute right-6 bottom-5 font-pencil pencil-muted text-[0.82rem] opacity-60">
             {pageHint}
           </div>
         )}

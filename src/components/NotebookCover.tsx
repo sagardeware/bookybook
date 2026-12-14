@@ -43,7 +43,7 @@ export const NotebookCoverFront: React.FC<NotebookCoverFrontProps> = ({
 
       {/* Classic stitched cloth spine hinge along left side */}
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 w-[26px] sm:w-[34px]"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[22px] sm:w-[34px]"
         style={{
           background:
             'linear-gradient(to right, rgba(13,20,16,0.72) 0%, rgba(24,36,29,0.42) 55%, rgba(255,255,255,0.08) 76%, rgba(8,14,10,0.68) 84%, rgba(255,255,255,0.06) 92%, transparent 100%)',
@@ -51,61 +51,61 @@ export const NotebookCoverFront: React.FC<NotebookCoverFrontProps> = ({
       />
 
       {/* Blind-debossed vintage cloth frame */}
-      <div className="pointer-events-none absolute inset-y-5 right-5 left-10 sm:inset-y-7 sm:right-7 sm:left-13 rounded-[5px] border border-[#17211b]/45 shadow-[inset_1px_1px_0_rgba(255,255,255,0.06)]" />
+      <div className="pointer-events-none absolute inset-y-4 right-4 left-8 sm:inset-y-7 sm:right-7 sm:left-13 rounded-[5px] border border-[#17211b]/45 shadow-[inset_1px_1px_0_rgba(255,255,255,0.06)]" />
 
       {/* Cover content: two authentic pasted notebook label stickers */}
-      <div className="relative z-10 flex h-full flex-col justify-between py-9 pr-7 pl-12 sm:py-12 sm:pr-10 sm:pl-16">
+      <div className="relative z-10 flex h-full flex-col justify-between py-7 pr-5 pl-10 sm:py-12 sm:pr-10 sm:pl-16">
         {/* Top subtle debossed volume stamp */}
-        <div className="flex items-center justify-between text-[#d7ccb2]/45 font-label text-[10px] sm:text-[11px] tracking-[0.22em] uppercase">
+        <div className="flex items-center justify-between text-[#d7ccb2]/45 font-label text-[9px] sm:text-[11px] tracking-[0.22em] uppercase">
           <span>FIELD NOTEBOOK</span>
           <span>{cover.notebookNo}</span>
         </div>
 
-        {/* Center-upper: Classic School-Notebook Nameplate Sticker */}
-        <div className="my-auto flex flex-col gap-6 sm:gap-7">
+        {/* Center: Classic School-Notebook Nameplate & Contact Stickers */}
+        <div className="my-auto flex flex-col gap-4 sm:gap-7">
           <div
-            className="relative -rotate-[0.9deg] rounded-[3px] bg-[#f6efe0] px-4 py-4 sm:px-6 sm:py-5 shadow-[0_6px_16px_rgba(12,18,14,0.46),0_1px_2px_rgba(12,18,14,0.35)]"
+            className="relative -rotate-[0.9deg] rounded-[3px] bg-[#f6efe0] px-3.5 py-3 sm:px-6 sm:py-5 shadow-[0_6px_16px_rgba(12,18,14,0.46),0_1px_2px_rgba(12,18,14,0.35)]"
             style={{
               backgroundImage:
                 'radial-gradient(circle at 85% 15%, rgba(210,185,140,0.22), transparent 55%), linear-gradient(180deg, rgba(255,252,245,0.65), rgba(235,221,194,0.45))',
             }}
           >
             {/* Classic crimson double-line printed sticker border */}
-            <div className="pointer-events-none absolute inset-[5px] rounded-[2px] border border-[#8c3c32]/75" />
-            <div className="pointer-events-none absolute inset-[8px] rounded-[1px] border border-[#8c3c32]/35" />
+            <div className="pointer-events-none absolute inset-[4px] sm:inset-[5px] rounded-[2px] border border-[#8c3c32]/75" />
+            <div className="pointer-events-none absolute inset-[7px] sm:inset-[8px] rounded-[1px] border border-[#8c3c32]/35" />
 
-            <div className="relative space-y-2.5 sm:space-y-3 px-1.5 py-0.5">
+            <div className="relative space-y-2 sm:space-y-3 px-1 sm:px-1.5 py-0.5">
               {/* Name Row */}
-              <div className="border-b border-[#8495a8]/45 pb-1">
-                <div className="font-label text-[9px] sm:text-[10px] tracking-[0.18em] text-[#8c3c32]/85 uppercase">
+              <div className="border-b border-[#8495a8]/45 pb-0.5 sm:pb-1">
+                <div className="font-label text-[8px] sm:text-[10px] tracking-[0.18em] text-[#8c3c32]/85 uppercase">
                   Name
                 </div>
-                <h1 className="font-hand-title pencil-text -mt-0.5 text-[2.15rem] sm:text-[2.85rem] leading-[1.05] font-bold tracking-tight">
+                <h1 className="font-hand-title pencil-text -mt-0.5 text-[1.75rem] sm:text-[2.7rem] leading-[1.06] font-bold tracking-tight">
                   {cover.name}
                 </h1>
               </div>
 
               {/* Role Row */}
-              <div className="border-b border-[#8495a8]/45 pb-1">
-                <div className="font-label text-[9px] sm:text-[10px] tracking-[0.18em] text-[#8c3c32]/85 uppercase">
+              <div className="border-b border-[#8495a8]/45 pb-0.5 sm:pb-1">
+                <div className="font-label text-[8px] sm:text-[10px] tracking-[0.18em] text-[#8c3c32]/85 uppercase">
                   Role / Subject
                 </div>
-                <p className="font-pencil pencil-text mt-0.5 text-[1.05rem] sm:text-[1.28rem] leading-snug">
+                <p className="font-pencil pencil-text mt-0.5 text-[0.9rem] sm:text-[1.22rem] leading-snug">
                   {cover.role}
                 </p>
               </div>
 
               {/* Location & Year Row */}
               <div className="flex items-baseline justify-between gap-2 pt-0.5">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-label text-[9px] sm:text-[10px] tracking-[0.14em] text-[#8c3c32]/80 uppercase">
+                <div className="flex items-baseline gap-1.5 sm:gap-2">
+                  <span className="font-label text-[8px] sm:text-[10px] tracking-[0.14em] text-[#8c3c32]/80 uppercase">
                     Base:
                   </span>
-                  <span className="font-pencil pencil-muted text-[0.92rem] sm:text-[1.05rem]">
+                  <span className="font-pencil pencil-muted text-[0.8rem] sm:text-[1.02rem]">
                     {cover.location}
                   </span>
                 </div>
-                <span className="font-pencil pencil-muted text-[0.9rem] sm:text-[1rem]">
+                <span className="font-pencil pencil-muted text-[0.8rem] sm:text-[0.98rem]">
                   {cover.year}
                 </span>
               </div>
@@ -114,28 +114,28 @@ export const NotebookCoverFront: React.FC<NotebookCoverFrontProps> = ({
 
           {/* Lower: Smaller Adhesive Contact Details Sticker */}
           <div
-            className="relative ml-2 sm:ml-4 rotate-[0.75deg] rounded-[3px] bg-[#f4ebd8] px-4 py-3.5 sm:px-5 sm:py-4 shadow-[0_5px_14px_rgba(12,18,14,0.42),0_1px_2px_rgba(12,18,14,0.3)]"
+            className="relative ml-1.5 sm:ml-4 rotate-[0.75deg] rounded-[3px] bg-[#f4ebd8] px-3.5 py-2.5 sm:px-5 sm:py-4 shadow-[0_5px_14px_rgba(12,18,14,0.42),0_1px_2px_rgba(12,18,14,0.3)]"
             style={{
               backgroundImage:
                 'linear-gradient(175deg, rgba(255,251,242,0.6), rgba(232,216,186,0.45))',
             }}
           >
             {/* Subtle single ruled sticker frame */}
-            <div className="pointer-events-none absolute inset-[5px] rounded-[1px] border border-[#5e564a]/40" />
+            <div className="pointer-events-none absolute inset-[4px] sm:inset-[5px] rounded-[1px] border border-[#5e564a]/40" />
 
-            <div className="relative px-1 space-y-1.5 sm:space-y-2">
-              <div className="flex items-center justify-between border-b border-[#8495a8]/40 pb-1">
-                <span className="font-label text-[9px] sm:text-[10px] tracking-[0.18em] text-[#5c5347] uppercase">
+            <div className="relative px-1 space-y-1 sm:space-y-2">
+              <div className="flex items-center justify-between border-b border-[#8495a8]/40 pb-0.5 sm:pb-1">
+                <span className="font-label text-[8px] sm:text-[10px] tracking-[0.18em] text-[#5c5347] uppercase">
                   Contact Details
                 </span>
-                <span className="font-pencil pencil-muted text-[0.78rem] sm:text-[0.86rem]">
+                <span className="font-pencil pencil-muted text-[0.7rem] sm:text-[0.84rem]">
                   if found, write to:
                 </span>
               </div>
 
               {/* Email — click to copy */}
-              <div className="flex flex-wrap items-baseline gap-x-2 border-b border-[#8495a8]/30 pb-1 text-[0.95rem] sm:text-[1.08rem]">
-                <span className="font-label text-[9px] text-[#73695b] uppercase">mail</span>
+              <div className="flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2 border-b border-[#8495a8]/30 pb-0.5 sm:pb-1 text-[0.78rem] sm:text-[1.02rem]">
+                <span className="font-label text-[8px] sm:text-[9px] text-[#73695b] uppercase">mail</span>
                 <button
                   type="button"
                   data-no-drag="true"
@@ -150,15 +150,29 @@ export const NotebookCoverFront: React.FC<NotebookCoverFrontProps> = ({
                   {cover.email}
                 </button>
                 {copiedEmail && (
-                  <span className="font-pencil text-[0.82rem] text-[#8c3c32] animate-pulse">
+                  <span className="font-pencil text-[0.72rem] sm:text-[0.82rem] text-[#8c3c32]">
                     copied ✓
                   </span>
                 )}
               </div>
 
+              {/* Phone */}
+              <div className="flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2 border-b border-[#8495a8]/30 pb-0.5 sm:pb-1 text-[0.78rem] sm:text-[1.02rem]">
+                <span className="font-label text-[8px] sm:text-[9px] text-[#73695b] uppercase">call</span>
+                <a
+                  href={cover.phoneHref}
+                  data-no-drag="true"
+                  onPointerDown={stopDragPropagation}
+                  onClick={stopDragPropagation}
+                  className="pencil-link font-pencil"
+                >
+                  {cover.phoneLabel}
+                </a>
+              </div>
+
               {/* GitHub */}
-              <div className="flex flex-wrap items-baseline gap-x-2 border-b border-[#8495a8]/30 pb-1 text-[0.95rem] sm:text-[1.08rem]">
-                <span className="font-label text-[9px] text-[#73695b] uppercase">code</span>
+              <div className="flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2 border-b border-[#8495a8]/30 pb-0.5 sm:pb-1 text-[0.78rem] sm:text-[1.02rem]">
+                <span className="font-label text-[8px] sm:text-[9px] text-[#73695b] uppercase">code</span>
                 <a
                   href={cover.githubUrl}
                   target="_blank"
@@ -173,8 +187,8 @@ export const NotebookCoverFront: React.FC<NotebookCoverFrontProps> = ({
               </div>
 
               {/* LinkedIn */}
-              <div className="flex flex-wrap items-baseline gap-x-2 text-[0.95rem] sm:text-[1.08rem]">
-                <span className="font-label text-[9px] text-[#73695b] uppercase">link</span>
+              <div className="flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2 text-[0.78rem] sm:text-[1.02rem]">
+                <span className="font-label text-[8px] sm:text-[9px] text-[#73695b] uppercase">link</span>
                 <a
                   href={cover.linkedinUrl}
                   target="_blank"
@@ -192,7 +206,7 @@ export const NotebookCoverFront: React.FC<NotebookCoverFrontProps> = ({
         </div>
 
         {/* Bottom-right tactile open cue styled like a small hand-stuck paper slip */}
-        <div className="flex items-end justify-end pt-2">
+        <div className="flex items-end justify-end pt-1">
           <button
             type="button"
             data-no-drag="true"
@@ -201,9 +215,9 @@ export const NotebookCoverFront: React.FC<NotebookCoverFrontProps> = ({
               e.stopPropagation();
               onOpenClick();
             }}
-            className="group relative -rotate-[1.2deg] cursor-pointer rounded-[2px] bg-[#efe5ce]/92 px-3 py-1 shadow-[0_2px_6px_rgba(0,0,0,0.35)] transition-transform duration-150 hover:-translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2e8d2]"
+            className="group relative -rotate-[1.2deg] cursor-pointer rounded-[2px] bg-[#efe5ce]/92 px-2.5 py-0.5 sm:px-3 sm:py-1 shadow-[0_2px_6px_rgba(0,0,0,0.35)] transition-transform duration-150 hover:-translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2e8d2]"
           >
-            <span className="font-pencil pencil-text text-[0.9rem] sm:text-[1rem]">
+            <span className="font-pencil pencil-text text-[0.78rem] sm:text-[0.96rem]">
               ← swipe left to open
             </span>
           </button>
@@ -222,9 +236,7 @@ interface NotebookCoverInsideProps {
 
 /**
  * Inside Front Cover (Left-hand face once opened).
- * Visible partially on laptops/desktops for physical open-book depth;
- * holds only atmospheric endpaper and a vintage Ex Libris plate so nothing
- * critical is ever clipped on smaller viewports.
+ * Visible partially on laptops/desktops for physical open-book depth.
  */
 export const NotebookCoverInside: React.FC<NotebookCoverInsideProps> = ({ cover }) => {
   return (
@@ -248,21 +260,21 @@ export const NotebookCoverInside: React.FC<NotebookCoverInsideProps> = ({ cover 
           backgroundSize: '18px 18px, 100% 100%',
         }}
       >
-        <div className="ml-auto max-w-[240px] pt-10 text-right opacity-80">
+        <div className="ml-auto max-w-[240px] pt-10 text-right opacity-85">
           <div className="inline-block border border-[#6b5c48]/45 px-4 py-3 text-center">
             <div className="font-label text-[9px] tracking-[0.22em] text-[#6b5c48] uppercase">
               Ex Libris
             </div>
-            <div className="font-hand-title pencil-text mt-1 text-[1.45rem] leading-tight">
+            <div className="font-hand-title pencil-text mt-1 text-[1.4rem] leading-tight">
               {cover.name}
             </div>
-            <div className="font-pencil pencil-muted mt-1 text-[0.85rem] leading-snug">
+            <div className="font-pencil pencil-muted mt-1 text-[0.82rem] leading-snug">
               {cover.availabilityNote}
             </div>
           </div>
         </div>
 
-        <div className="ml-auto text-right font-pencil pencil-muted text-[0.88rem] opacity-70">
+        <div className="ml-auto text-right font-pencil pencil-muted text-[0.84rem] opacity-75">
           swipe right to close cover →
         </div>
       </div>

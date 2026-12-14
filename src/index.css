@@ -4,13 +4,13 @@
   --desk-fallback: #261b13;
   --cover-cloth: #2d3d33;
   --cover-spine: #1d2922;
-  --paper-base: #f2e8d2;
+  --paper-base: #f3e9d2;
   --paper-edge: #e2d1b1;
-  --paper-rule: rgba(84, 112, 138, 0.23);
-  --paper-margin: rgba(176, 74, 68, 0.34);
-  --pencil-ink: #34312c;
-  --pencil-dark: #1d1b18;
-  --pencil-muted: #625b51;
+  --paper-rule: rgba(94, 124, 156, 0.22);
+  --paper-margin: rgba(178, 76, 70, 0.34);
+  --ink-primary: #1b3b6f;
+  --ink-dark: #0f264f;
+  --ink-muted: #46628e;
   --sticker-paper: #f6efe0;
   --sticker-border: #8c3c32;
 }
@@ -44,76 +44,69 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-/* Authentic 2B graphite pencil subtle softness */
+/* Authentic classic blue ballpoint / gel notebook pen ink */
 .pencil-text {
-  color: var(--pencil-ink);
+  color: var(--ink-primary);
   text-shadow:
-    0.35px 0.35px 0 rgba(52, 49, 44, 0.16),
-    -0.25px 0 0 rgba(52, 49, 44, 0.08);
+    0.25px 0.25px 0 rgba(27, 59, 111, 0.14),
+    -0.2px 0 0 rgba(27, 59, 111, 0.06);
 }
 
 .pencil-muted {
-  color: var(--pencil-muted);
-  text-shadow: 0.25px 0.25px 0 rgba(98, 91, 81, 0.12);
+  color: var(--ink-muted);
+  text-shadow: 0.2px 0.2px 0 rgba(70, 98, 142, 0.1);
 }
 
-/* Clickable pencil-written links with hand-drawn graphite underline */
+/* Clickable handwritten blue-ink links with hand-drawn underline */
 .pencil-link {
   position: relative;
   display: inline-flex;
   align-items: baseline;
-  color: #2e2b26;
+  color: #16366b;
   text-decoration: none;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.5 Q 28 3.2, 60 5.1 T 119 4.3' fill='none' stroke='%23433e37' stroke-width='1.55' stroke-linecap='round' opacity='0.78'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.5 Q 28 3.2, 60 5.1 T 119 4.3' fill='none' stroke='%231b3b6f' stroke-width='1.5' stroke-linecap='round' opacity='0.72'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: 0 96%;
   background-size: 100% 6px;
-  padding-bottom: 2px;
+  padding-bottom: 1px;
   transition: color 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease, transform 160ms ease;
 }
 
 .pencil-link:hover,
 .pencil-link:focus-visible {
-  color: #141210;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.4 Q 30 2.8, 60 5.0 T 119 4.0 M2 6.6 Q 42 5.4, 117 5.8' fill='none' stroke='%231d1a16' stroke-width='1.65' stroke-linecap='round' opacity='0.95'/%3E%3C/svg%3E");
+  color: #0c2147;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.3 Q 30 2.8, 60 5.0 T 119 4.0 M2 6.6 Q 42 5.4, 117 5.8' fill='none' stroke='%230c2147' stroke-width='1.65' stroke-linecap='round' opacity='0.95'/%3E%3C/svg%3E");
   outline: none;
 }
 
 .pencil-link:focus-visible {
-  box-shadow: 0 0 0 2px rgba(140, 60, 50, 0.45);
+  box-shadow: 0 0 0 2px rgba(27, 59, 111, 0.4);
   border-radius: 2px;
 }
 
-/* Vintage ruled notebook horizontal lines (28px baseline rhythm) */
+/* Vintage ruled notebook horizontal lines aligned to mobile (22px) and desktop (27px) baselines */
 .ruled-paper-lines {
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0px,
-    transparent 27px,
-    var(--paper-rule) 27px,
-    var(--paper-rule) 28px
+    transparent 21px,
+    var(--paper-rule) 21px,
+    var(--paper-rule) 22px
   );
   background-position: 0 0;
 }
 
-/* Subtle custom scrollbar inside ruled page body when viewport is very short */
-.page-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(98, 91, 81, 0.25) transparent;
-}
-
-.page-scroll::-webkit-scrollbar {
-  width: 4px;
-}
-
-.page-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.page-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(98, 91, 81, 0.25);
-  border-radius: 9999px;
+@media (min-width: 640px) {
+  .ruled-paper-lines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 26px,
+      var(--paper-rule) 26px,
+      var(--paper-rule) 27px
+    );
+  }
 }
 
 /* 3D book perspective & sheet transform mechanics */
